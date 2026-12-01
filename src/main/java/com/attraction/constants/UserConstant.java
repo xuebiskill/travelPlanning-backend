@@ -42,4 +42,6 @@ public class UserConstant {
 
     public static final String UNKNOW_ERROR="未知错误";
 
+    public static final String CAPTCHA_ERROR="验证码图片生成失败";
+
 }

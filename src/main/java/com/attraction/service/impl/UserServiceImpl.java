@@ -82,9 +82,24 @@ public class UserServiceImpl implements UserService {
         return vo;
     }
 
-    /* ==================== 登录 ==================== */
     @Override
     public UserLoginVo userLogin(UserLoginDto userLoginDto) {
+        String captchaId = userLoginDto.getUuId();
+        String captchaCode = userLoginDto.getCode();
+        if (captchaCode == null || captchaCode.isBlank()
+                || captchaId == null || captchaId.isBlank()) {
+            throw new LoginErrorException(UserConstant.CODE_NONEEXIST);
+        }
+        String captchaKey = "code:" + captchaId;
+        String storeCode = stringRedisTemplate.opsForValue().get(captchaKey);
+        if (storeCode == null) {
+            throw new LoginErrorException(UserConstant.CODE_NONEEXIST);
+        }
+        /* 取出即作废：同一张验证码只能用一次，防止被拿来反复试密码 */
+        stringRedisTemplate.delete(captchaKey);
+        if (!CodeUtil.matches(storeCode, captchaCode)) {
+            throw new LoginErrorException(UserConstant.CODE_ERROR);
+        }
         String username = userLoginDto.getUsername();
         String rawPassword = userLoginDto.getPassword();
         if (username == null || username.isBlank()) {
@@ -253,6 +268,7 @@ public class UserServiceImpl implements UserService {
         claims.put("userId", user.getId());
         claims.put("phone", user.getPhone());
         claims.put("role", user.getRole());
+        claims.put("username", user.getUsername());
         return JwtUtil.genToken(claims);
     }
 

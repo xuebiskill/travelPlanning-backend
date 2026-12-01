@@ -34,10 +34,7 @@ public class SnowflakeUtil {
             sequence = 0L;
         }
         lastTimestamp = timestamp;
-        return ((timestamp - START_TIME) << TIMESTAMP_SHIFT)
-                | (DATA_CENTER_ID << DATA_CENTER_ID_SHIFT)
-                | (WORKER_ID << WORKER_ID_SHIFT)
-                | sequence;
+        return ((timestamp - START_TIME) << TIMESTAMP_SHIFT) | (DATA_CENTER_ID << DATA_CENTER_ID_SHIFT) | (WORKER_ID << WORKER_ID_SHIFT) | sequence;
     }
 
     private static long waitNextMillis(long lastTs) {

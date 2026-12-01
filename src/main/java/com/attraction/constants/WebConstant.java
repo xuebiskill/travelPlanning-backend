@@ -14,6 +14,7 @@ public class WebConstant {
             "/user/register",
             "/user/login",
             "/user/forget",
+            "/user/code"
     };
 
     /** 接口文档相关路径：dev 放行，pro 直接 404 */

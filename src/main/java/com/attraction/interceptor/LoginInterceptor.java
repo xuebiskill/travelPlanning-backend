@@ -20,6 +20,16 @@ public class LoginInterceptor implements HandlerInterceptor {
             Map<String, Object> map = JwtUtil.parseToken(token);
             String phone = (String) map.get("phone");
             ThreadLocalUtil.set(phone);
+
+            /* 审计切面和 Controller 需要的操作人信息，放进 request 作用域 */
+            Object rawUserId = map.get("userId");
+            if (rawUserId instanceof Number n) {
+                request.setAttribute("userId", n.longValue());
+            }
+            Object rawUsername = map.get("username");
+            if (rawUsername != null) {
+                request.setAttribute("username", rawUsername.toString());
+            }
             return !map.isEmpty();
         }catch (Exception e){
             response.setStatus(401);

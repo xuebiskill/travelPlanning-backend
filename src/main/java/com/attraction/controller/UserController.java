@@ -1,5 +1,9 @@
 package com.attraction.controller;
+import com.attraction.annotation.AuditLog;
 import com.attraction.dto.*;
+import com.attraction.service.GenCodeService;
+import com.attraction.utils.CaptchaUtil;
+import com.attraction.utils.CodeUtil;
 import com.attraction.vo.*;
 import com.attraction.service.UserService;
 import com.attraction.utils.ThreadLocalUtil;
@@ -21,6 +25,8 @@ import java.util.Optional;
 public class UserController {
     @Autowired
     private UserService userService;
+    @Autowired
+    private GenCodeService genCodeService;
 
     @PostMapping("/register")
     @Operation(summary = "注册", description = "用户进行注册")
@@ -46,6 +52,8 @@ public class UserController {
         return Result.success(forgetPassword);
     }
 
+
+    @AuditLog(module = "user", action = "退出登录")
     @DeleteMapping("/quit")
     @Operation(summary = "退出登录", description = "用户退出登录")
     public Result<String> userQuit(){
@@ -56,6 +64,7 @@ public class UserController {
         return Result.success("退出成功");
     }
 
+    @AuditLog(module = "user", action = "查询个人信息")
     @GetMapping("/getMessage")
     @Operation(summary = "查询个人信息", description = "用户查询个人信息")
     public Result<UserMessageVo> userMessage(){
@@ -64,6 +73,7 @@ public class UserController {
         return Result.success(userMessageVo);
     }
 
+    @AuditLog(module = "user", action = "修改个人信息")
     @PatchMapping("/update")
     @Operation(summary = "修改个人信息", description = "用户修改个人信息")
     public Result<UserMessageVo> updateUser(@RequestBody UpdateUserDto updateUserDto){
@@ -71,4 +81,11 @@ public class UserController {
         return Result.success(userMessageVo);
     }
 
+
+    @GetMapping("/code")
+    @Operation(summary = "验证码生成", description = "用户登录所需要的验证码")
+    public Result<CodeVo> genCode(){
+        CodeVo code = genCodeService.genCode();
+        return Result.success(code);
+    }
 }

@@ -18,4 +18,10 @@ public class UserLoginDto {
     @NotBlank(message = UserConstant.PASSWORD_NULL)
     @Schema(description = "密码", example = "xxxxxxx")
     private String password;
+    @NotBlank
+    @Schema(description = "用户需要输入验证码才可以进行登录", example = "xwdd")
+    private String code;
+    @NotBlank
+    @Schema(description = "uuid", example = "xwdd")
+    private String uuId;
 }
