@@ -1,0 +1,2 @@
+# Maven 构建产物（编译后的 class 与 jar）
+target/
