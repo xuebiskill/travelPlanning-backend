@@ -54,9 +54,11 @@ public final class CaptchaUtil {
                 g.draw(curve);
             }
 
-            int fontSize = (int) Math.round(height * 0.62);
-            Font baseFont = new Font("Arial", Font.BOLD, fontSize);
+            /* 字体不能超过单个字符格子的宽度，否则多个字符会叠在一起 */
             int slot = width / code.length();
+            int fontSize = (int) Math.round(Math.min(height * 0.62, slot * 0.78));
+            fontSize = Math.max(12, fontSize);
+            Font baseFont = new Font("Arial", Font.BOLD, fontSize);
             for (int i = 0; i < code.length(); i++) {
                 AffineTransform previous = g.getTransform();
                 int centerX = slot * i + slot / 2;

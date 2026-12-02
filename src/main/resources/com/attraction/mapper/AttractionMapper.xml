@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.attraction.mapper.AttractionMapper">
+
+    <resultMap id="AttractionMap" type="com.attraction.entity.Attraction">
+        <id column="id" property="id"/>
+        <result column="destination_id" property="destinationId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="address" property="address"/>
+        <result column="category" property="category"/>
+        <result column="ticket_price" property="ticketPrice"/>
+        <result column="open_time" property="openTime"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="rating" property="rating"/>
+        <result column="tags" property="tags"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="sort" property="sort"/>
+        <result column="state" property="state"/>
+        <result column="deleted" property="deleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, destination_id, name, description, address, category, ticket_price, open_time,
+        cover_image, rating, tags, longitude, latitude, sort, state, deleted, create_time, update_time
+    </sql>
+
+    <!-- 某目的地下的可用景点 -->
+    <select id="selectByDestinationId" resultMap="AttractionMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `attraction`
+        WHERE destination_id = #{destinationId}
+          AND deleted = 0
+          AND state = 'ENABLED'
+        ORDER BY sort ASC, id ASC
+    </select>
+
+    <!-- 批量查景点并校验归属；ids 为空时直接返回空，避免生成 IN () -->
+    <select id="selectByIdsAndDestination" resultMap="AttractionMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `attraction`
+        WHERE destination_id = #{destinationId}
+          AND deleted = 0
+          AND state = 'ENABLED'
+        <choose>
+            <when test="ids != null and ids.size() > 0">
+                AND id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 按目的地+名称查景点，用于 AI 生成后去重 -->
+    <select id="selectByDestinationAndName" resultMap="AttractionMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `attraction`
+        WHERE destination_id = #{destinationId}
+          AND name = #{name}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 新增景点（AI 生成后落库） -->
+    <insert id="insert" parameterType="com.attraction.entity.Attraction">
+        INSERT INTO `attraction` (id, destination_id, name, description, address, category, ticket_price, open_time,
+                                  cover_image, rating, tags, longitude, latitude, sort, state, deleted, create_time, update_time)
+        VALUES (#{id}, #{destinationId}, #{name}, #{description}, #{address}, #{category}, #{ticketPrice}, #{openTime},
+                #{coverImage}, #{rating}, #{tags}, #{longitude}, #{latitude}, #{sort}, #{state}, #{deleted}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 统计某目的地现有景点数，用于生成 sort -->
+    <select id="countByDestination" resultType="int">
+        SELECT COUNT(1)
+        FROM `attraction`
+        WHERE destination_id = #{destinationId}
+          AND deleted = 0
+    </select>
+
+</mapper>

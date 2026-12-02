@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.attraction.mapper.TravelListMapper">
+
+    <resultMap id="TravelListMap" type="com.attraction.entity.TravelList">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="destination_id" property="destinationId"/>
+        <result column="title" property="title"/>
+        <result column="state" property="state"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="TravelList_Column_List">
+        id, user_id, destination_id, title, state, create_time, update_time
+    </sql>
+
+    <!-- 一个用户在一个目的地只有一份清单 -->
+    <select id="selectByUserIdAndDestination" resultMap="TravelListMap">
+        SELECT
+        <include refid="TravelList_Column_List"/>
+        FROM `travel_list`
+        WHERE user_id = #{userId}
+          AND destination_id = #{destinationId}
+    </select>
+
+    <!-- 新建清单，主键由 Service 用雪花算法生成 -->
+    <insert id="insertTravelList" parameterType="com.attraction.entity.TravelList">
+        INSERT INTO `travel_list` (id, user_id, destination_id, title, state, create_time, update_time)
+        VALUES (#{id}, #{userId}, #{destinationId}, #{title}, #{state}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 清单内去重判断 -->
+    <select id="countItem" resultType="int">
+        SELECT COUNT(1)
+        FROM `travel_list_item`
+        WHERE travel_list_id = #{travelListId}
+          AND attraction_id = #{attractionId}
+    </select>
+
+    <!-- 新增清单项 -->
+    <insert id="insertItem" parameterType="com.attraction.entity.TravelListItem">
+        INSERT INTO `travel_list_item` (id, travel_list_id, attraction_id, sort, note, create_time)
+        VALUES (#{id}, #{travelListId}, #{attractionId}, #{sort}, #{note}, #{createTime})
+    </insert>
+
+    <!-- 移除清单项 -->
+    <delete id="deleteItem">
+        DELETE
+        FROM `travel_list_item`
+        WHERE travel_list_id = #{travelListId}
+          AND attraction_id = #{attractionId}
+    </delete>
+
+    <!-- 清单项视图：联表带出景点名称、封面、地址；下划线转驼峰由全局配置完成 -->
+    <select id="selectItemViewsByListId" resultType="com.attraction.vo.TravelListItemVo">
+        SELECT i.id,
+               i.attraction_id,
+               a.name AS attraction_name,
+               a.cover_image,
+               a.address,
+               a.longitude,
+               a.latitude,
+               i.sort,
+               i.note
+        FROM `travel_list_item` i
+                 JOIN `attraction` a ON a.id = i.attraction_id AND a.deleted = 0
+        WHERE i.travel_list_id = #{travelListId}
+        ORDER BY i.sort ASC, i.id ASC
+    </select>
+
+</mapper>

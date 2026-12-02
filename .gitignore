@@ -1,2 +1,7 @@
 # Maven 构建产物（编译后的 class 与 jar）
 target/
+
+# 环境变量文件（含 api-key、密码等敏感信息，禁止提交）
+.env
+.env.*
+

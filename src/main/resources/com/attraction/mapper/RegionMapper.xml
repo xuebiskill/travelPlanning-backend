@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.attraction.mapper.RegionMapper">
+
+    <resultMap id="RegionMap" type="com.attraction.entity.Region">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="type" property="type"/>
+        <result column="province" property="province"/>
+        <result column="summary" property="summary"/>
+        <result column="sort" property="sort"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, type, province, summary, sort, create_time, update_time
+    </sql>
+
+    <!-- 全国地区目录（省级在前、城市在后，均按 sort 排序） -->
+    <select id="selectAll" resultMap="RegionMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `region`
+        ORDER BY sort ASC, id ASC
+    </select>
+
+    <!-- 按 ID 批量查询；ids 为空时直接返回空，避免生成 IN () -->
+    <select id="selectByIds" resultMap="RegionMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `region`
+        <choose>
+            <when test="ids != null and ids.size() > 0">
+                WHERE id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </when>
+            <otherwise>
+                WHERE 1 = 0
+            </otherwise>
+        </choose>
+        ORDER BY sort ASC, id ASC
+    </select>
+
+</mapper>

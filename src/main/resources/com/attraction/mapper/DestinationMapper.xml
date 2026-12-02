@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.attraction.mapper.DestinationMapper">
+
+    <resultMap id="DestinationMap" type="com.attraction.entity.Destination">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="country" property="country"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="summary" property="summary"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="hot" property="hot"/>
+        <result column="state" property="state"/>
+        <result column="sort" property="sort"/>
+        <result column="deleted" property="deleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, country, province, city, summary, cover_image, hot, state, sort, deleted, create_time, update_time
+    </sql>
+
+    <!-- 按主键查未删除的目的地 -->
+    <select id="selectById" resultMap="DestinationMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `destination`
+        WHERE id = #{id}
+          AND deleted = 0
+    </select>
+
+    <!-- 按名称查未删除的目的地 -->
+    <select id="selectByName" resultMap="DestinationMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `destination`
+        WHERE name = #{name}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 可用目的地列表 -->
+    <select id="selectEnabled" resultMap="DestinationMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `destination`
+        WHERE deleted = 0
+          AND state = 'ENABLED'
+        ORDER BY sort ASC, id ASC
+    </select>
+
+    <!-- 新增目的地（AI 生成景点时若目的地不存在则自动建档） -->
+    <insert id="insert" parameterType="com.attraction.entity.Destination">
+        INSERT INTO `destination` (id, name, country, province, city, summary, cover_image, hot, state, sort, deleted, create_time, update_time)
+        VALUES (#{id}, #{name}, #{country}, #{province}, #{city}, #{summary}, #{coverImage}, #{hot}, #{state}, #{sort}, #{deleted}, #{createTime}, #{updateTime})
+    </insert>
+
+</mapper>
